@@ -14,7 +14,8 @@ export function createWebSocketServer(server: http.Server): WebSocketServer {
     const url = new URL(req.url ?? "", `http://localhost`);
     const key = url.searchParams.get("key") ?? "";
 
-    if (env.ADMIN_API_KEY && key !== env.ADMIN_API_KEY) {
+    // Closed by default: no configured key → no WebSocket access.
+    if (!env.ADMIN_API_KEY || key !== env.ADMIN_API_KEY) {
       ws.close(4001, "Unauthorized");
       return;
     }

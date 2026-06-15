@@ -8,7 +8,9 @@ import * as conversationService from "../services/conversation.service.js";
 // ─── Auth ────────────────────────────────────────────────────────────────────
 
 function isAuthorized(req: http.IncomingMessage): boolean {
-  if (!env.ADMIN_API_KEY) return true; // no key set → open (dev only)
+  // Closed by default: without a configured key the admin API rejects
+  // every request instead of opening up (conversations are private data).
+  if (!env.ADMIN_API_KEY) return false;
   const auth = req.headers["authorization"] ?? "";
   return auth === `Bearer ${env.ADMIN_API_KEY}`;
 }
